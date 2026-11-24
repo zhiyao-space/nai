@@ -22,5 +22,6 @@
 - 排查"线上没生效"先确认改动是否已 commit：工作区未提交的修改 git diff origin/main..HEAD 看不到
 - 部署页"按钮点了没反应"类问题：全局 window error/unhandledrejection toast + pageshow 恢复卡死的 disabled 按钮，让用户看到真实报错文本再定位
 - loadState() 恢复 localStorage 的 params.characters 必须过滤 null/非对象条目，否则 collectParams 读 c.prompt 崩溃（在 generate() 的 try 之前，表现为所有通道都点不了）
+- vibe 编码缓存存 localStorage，手机端易超配额 → saveVibeEncodeCache 静默失败，编码结果刷新即丢；导出编码入口（.naiv4vibe 单张 / ZIP 捆绑）必须做兜底：缓存丢失且有原图时调用 encodeVibe 现场重编码再导出，不要求用户"先生成一次"
 - 同一项目可能有多个会话并行改动：动手前先 git fetch origin main 并合并最新，避免覆盖其他会话的修复
 - 缓存刷新靠 index.html 里 `js/xx.js?v=日期字母` 版本串，每次改 js 后要递增
