@@ -81,6 +81,10 @@
  <button class="mini-btn" id="faceVibeBtn" type="button" style="margin: 8px 0;" title="信息提取 0.6 + 参考强度 0.75: 保留脸部/人物氛围与神态类型, 但不钉死发色、瞳色、服饰、发型">👤 脸部氛围 (不锁颜色服饰)</button>
  <button class="mini-btn" id="comboVibeBtn" type="button" style="margin: 8px 0;" title="两种效果叠加: 传两张图 (第1张画风图, 第2张脸部图), 第1张只学画风 0.35, 第2张保脸部氛围 0.6; 单图则用 0.5 折中">🎭 画风+脸部氛围 (组合)</button>
  <button class="mini-btn" id="importVibePngBtn" type="button" title="从官方或本站生成的 PNG 提取内嵌 Vibe 编码加入氛围面板, 不改动提示词和其他参数; 也可导入 .naiv4vibe 编码文件或捆绑文件 (可一次多选)">⬇ 导入 Vibe (PNG / 编码文件)</button>
+ <button class="mini-btn" id="aiHarmonizeBtn" type="button" title="把全部带原图的氛围图发给设置里的视觉模型, 分析共同画风要素并给出每张图的建议权重 (信息提取/参考强度), 一键应用后可试生成验证">🤖 AI 调和画风</button>
+ <button class="mini-btn" id="saveStyleRecipeBtn" type="button" title="把当前全部氛围图的权重参数保存为一个画风配方 (存本地), 下次载入同样的图后点配方即可整组恢复权重">💾 存为画风配方</button>
+ <div id="aiHarmonizeResult" class="hidden" style="margin:8px 0; border:1px solid rgba(167,139,250,.4); border-radius:10px; padding:10px; font-size:13px; line-height:1.5;"></div>
+ <div id="styleRecipeList" style="display:flex; flex-wrap:wrap; gap:6px; margin:8px 0;"></div>
  <button class="mini-btn" id="exportVibeBundleBtn" type="button" title="官方 Export as Encodings 同款: 把全部氛围图的编码打包成一个 ZIP (每张一个 .naiv4vibe), 官方界面可直接导入; 单文件即可分享给别人导入">⬆ 导出全部编码 (ZIP 捆绑)</button>
  <input type="file" id="vibePngInput" accept="image/png,.naiv4vibe,.naiv4vibebundle,.zip,application/json" multiple class="hidden">
  <div id="vibeList" class="vibe-list"></div>
@@ -458,6 +462,12 @@
         <p class="hint-text hidden">「中→英」翻译按钮使用的聊天模型，与绘画模型走同一个中转站。建议选便宜快速的模型，如 gpt-4o-mini、gemini-2.5-flash。留空则翻译按钮提示先去设置。</p>
         <input type="text" id="translateModelSearch" placeholder="搜索模型名，如 gpt / gemini / claude" autocomplete="off" style="margin-bottom:8px">
         <select id="translateModelSelect"></select>
+      </div>
+      <div class="field">
+        <label>视觉模型 (可选) <button class="hint-btn" title="这是什么？">?</button></label>
+        <p class="hint-text hidden">「AI 调和画风」按钮使用的看图模型, 与绘画模型走同一个中转站。建议选支持看图的多模态模型, 如 gpt-4o、gemini-2.5-flash、claude 系列。留空则 AI 调和按钮提示先去设置。</p>
+        <input type="text" id="visionModelSearch" placeholder="搜索模型名，如 gpt-4o / gemini / claude" autocomplete="off" style="margin-bottom:8px">
+        <select id="visionModelSelect"></select>
       </div>
       <button class="ghost-btn" id="fetchModelsBtn">重新拉取模型列表</button>
     </div>

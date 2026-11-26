@@ -23,6 +23,35 @@ async function requestChatText(cfg, model, systemText, userText, maxTokens) {
   return ((((data.choices || [])[0] || {}).message || {}).content || "");
 }
 
+/* 视觉聊天: 发多张图给中转站的看图模型, 返回文本回复 (AI 调和画风用) */
+async function requestChatVision(cfg, model, systemText, userText, imageDataUris, maxTokens) {
+  let b = (cfg.base || "").trim();
+  if (!b) throw new Error("请先在设置中填写中转站地址");
+  if (!/^https?:\/\//i.test(b)) b = "https://" + b;
+  b = b.replace(/\/+$/, "");
+  if (!model) throw new Error("请先在设置里选「视觉模型」");
+  const content = [{ type: "text", text: userText }];
+  for (const uri of imageDataUris || []) content.push({ type: "image_url", image_url: { url: uri } });
+  const res = await fetch(b + "/v1/chat/completions", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + (cfg.key || "") },
+    body: JSON.stringify({
+      model,
+      messages: [
+        { role: "system", content: systemText },
+        { role: "user", content }
+      ],
+      max_tokens: maxTokens || 1200
+    })
+  });
+  if (!res.ok) {
+    const t = await res.text().catch(() => "");
+    throw new Error(`HTTP ${res.status} ${t.slice(0, 140)}`);
+  }
+  const data = await res.json();
+  return ((((data.choices || [])[0] || {}).message || {}).content || "");
+}
+
 const NAI_MODELS = [
   { id: "nai-diffusion-4-5-curated", name: "NAI Diffusion V4.5 Curated", family: 4 },
   { id: "nai-diffusion-4-5-full", name: "NAI Diffusion V4.5 Full", family: 4 },
