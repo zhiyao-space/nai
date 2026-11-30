@@ -20,6 +20,7 @@
 - localStorage 恢复的 params.characters 必须过滤 null/非对象条目，否则 collectParams 读 c.prompt 崩溃且发生在 try 之前（所有通道都崩）
 - vibe 编码缓存存 localStorage 手机端易超配额静默失败；导出编码入口需兜底：缓存丢失且有原图时现场 encodeVibe 重编码再导出
 - 部署页"按钮没反应"类问题：加全局 error/unhandledrejection toast 让用户报出真实错误再定位
+- Seed 功能已彻底移除（UI+绑定+画风锁定注入），collectParams 固定 randomSeed()；用户改需求时先确认是"去掉开关"还是"整块功能删除"
 - git 推送通道间歇抖动（TLS/认证误报/超时），原样重试常成功；沙箱重置会丢 git remote origin（先查 remote 再怀疑令牌）
 - 排查"线上没生效"先确认改动是否已 commit：git diff origin/main..HEAD 看不到工作区未提交内容
 - 缓存刷新靠 index.html 的 `js/xx.js?v=日期字母` 版本串，每次改 js 后递增
