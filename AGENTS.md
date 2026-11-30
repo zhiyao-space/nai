@@ -23,4 +23,5 @@
 - Seed 功能已彻底移除（UI+绑定+画风锁定注入），collectParams 固定 randomSeed()；用户改需求时先确认是"去掉开关"还是"整块功能删除"
 - git 推送通道间歇抖动（TLS/认证误报/超时），原样重试常成功；沙箱重置会丢 git remote origin（先查 remote 再怀疑令牌）
 - 排查"线上没生效"先确认改动是否已 commit：git diff origin/main..HEAD 看不到工作区未提交内容
-- 缓存刷新靠 index.html 的 `js/xx.js?v=日期字母` 版本串，每次改 js 后递增
+- 缓存刷新靠 index.html 的 `js/xx.js?v=日期字母` 版本串，每次改 js 后递增；升版本号本身也要 commit 推送，否则线上缓存拿旧 js
+- 浏览器文件选择器只返回文件名、不给文件夹路径（隐私限制），"显示编码来源文件夹名"做不到；替代：氛围卡片出处标签（prettyVibeSrc 清洗扩展名）+ 点击改名（srcLabel 持久化）
