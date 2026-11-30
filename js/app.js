@@ -22,7 +22,7 @@ const DEFAULT_PARAMS = {
   variety: 0,
   cfgRescale: 0,
   seed: "",
-  autoSeed: true,
+
   n: 1,
   qualityOn: true,
   ucpOn: true,
@@ -568,12 +568,6 @@ function bindSliders() {
     $("seedInput").value = params.seed;
     saveParams();
   });
-  $("autoSeedToggle").checked = params.autoSeed !== false;
-  $("autoSeedToggle").addEventListener("change", () => {
-    params.autoSeed = $("autoSeedToggle").checked;
-    saveParams();
-    toast(params.autoSeed ? "已开启：每次生成成功后自动换新编号，防止重复出图" : "已关闭：编号将保持不变，方便固定 Seed 微调提示词", "ok");
-  });
 }
 
 function bindCountSeg() {
@@ -1078,7 +1072,8 @@ function addVibeFromDataUrl(dataUrl, label) {
         b64: png.split(",")[1] || "",
         dataUrl: png,
         infoExtracted: 1,
-        referenceStrength: 0.9
+        referenceStrength: 0.9,
+        srcName: label || ""
       });
       saveVibes();
       renderVibeList();
@@ -1299,6 +1294,14 @@ function renderVibeList() {
     }
     head.appendChild(del);
     card.appendChild(head);
+
+    if (v.srcName) {
+      const src = document.createElement("div");
+      src.className = "vibe-src-name";
+      src.textContent = "📁 " + v.srcName;
+      src.title = v.srcName;
+      card.appendChild(src);
+    }
 
     if (v.dataUrl) {
       const thumb = document.createElement("img");
@@ -2364,12 +2367,6 @@ async function generate() {
       prependHistoryItem(rec);
       showImage(rec);
     }
-    /* 生成成功后自动滚动到新 Seed, 避免忘记改 Seed 时重复生成同一张图 (可开关) */
-    if (params.autoSeed !== false && !getActiveVibePreset()) {
-      params.seed = randomSeed();
-      $("seedInput").value = params.seed;
-      saveParams();
-    }
     toast(`生成完成，共 ${blobs.length} 张图像`, "ok");
   } catch (e) {
     if (genAbort && genAbort.signal.aborted) {
@@ -2427,7 +2424,7 @@ function bindVibePngImport() {
             const enc = obj && (obj.data || obj.encoded || obj.image);
             if (!enc) continue;
             if (vibes.length >= vibeLimit()) { toast(`氛围图最多 ${vibeLimit()} 张`, "warn"); break; }
-            vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(obj.information_extracted ?? obj.infoExtracted ?? 1), referenceStrength: Number(obj.strength ?? obj.referenceStrength ?? 0.6) });
+            vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(obj.information_extracted ?? obj.infoExtracted ?? 1), referenceStrength: Number(obj.strength ?? obj.referenceStrength ?? 0.6), srcName: file.name + " / " + en.name });
             free = true; zipAdded++; added++;
           }
           if (!zipAdded) toast(file.name + ": ZIP 里没有找到 .naiv4vibe 编码文件", "warn");
@@ -2442,7 +2439,7 @@ function bindVibePngImport() {
             const enc = v && (v.data || v.encoded || v.image);
             if (!enc) continue;
             if (vibes.length >= vibeLimit()) { toast(`氛围图最多 ${vibeLimit()} 张`, "warn"); break; }
-            vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(v.information_extracted ?? v.infoExtracted ?? 1), referenceStrength: Number(v.strength ?? v.referenceStrength ?? 0.6) });
+            vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(v.information_extracted ?? v.infoExtracted ?? 1), referenceStrength: Number(v.strength ?? v.referenceStrength ?? 0.6), srcName: file.name });
             free = true; added++;
           }
           continue;
@@ -2453,7 +2450,7 @@ function bindVibePngImport() {
           const enc = obj && (obj.data || obj.encoded || obj.image);
           if (!enc) { toast(file.name + ": 编码文件里没有 data 字段", "warn"); continue; }
           if (vibes.length >= vibeLimit()) { toast(`氛围图最多 ${vibeLimit()} 张`, "warn"); break; }
-          vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(obj.information_extracted ?? obj.infoExtracted ?? 1), referenceStrength: Number(obj.strength ?? obj.referenceStrength ?? 0.6) });
+          vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(obj.information_extracted ?? obj.infoExtracted ?? 1), referenceStrength: Number(obj.strength ?? obj.referenceStrength ?? 0.6), srcName: file.name });
           free = true; added++;
           continue;
         }
@@ -2475,7 +2472,8 @@ function bindVibePngImport() {
             dataUrl: v.b64 ? "data:image/png;base64," + v.b64 : "",
             encoded: v.encoded || undefined,
             infoExtracted: v.infoExtracted ?? 1,
-            referenceStrength: v.referenceStrength ?? 0.6
+            referenceStrength: v.referenceStrength ?? 0.6,
+            srcName: file.name
           });
           if (v.encoded) free = true;
           added++;

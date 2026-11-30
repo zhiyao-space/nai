@@ -1574,3 +1574,6 @@ body.params-locked #paramLockBtn {
   pointer-events: auto;
 }
 #paramLockBtn { flex-shrink: 0; }
+
+/* 氛围卡片来源文件名 */
+.vibe-src-name { font-size: 11px; color: #8b8fa8; margin-top: 6px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }

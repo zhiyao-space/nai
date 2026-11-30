@@ -324,14 +324,13 @@
 
           <div class="field lockable">
             <label>画面编号 (Seed) <button class="hint-btn" title="这是什么？">?</button></label>
-            <p class="hint-text hidden">相同编号 + 相同参数 = 完全相同的图。留空则每次随机；骰子按钮一键随机，想「换个构图再画一张」就用它。开启「自动换编号」后，生成成功会自动换新编号，避免忘改时重复出同一张图。</p>
+            <p class="hint-text hidden">相同编号 + 相同参数 = 完全相同的图。留空则每次随机；骰子按钮一键随机，想「换个构图再画一张」就用它。</p>
             <div class="seed-row">
               <input type="number" id="seedInput" placeholder="随机" min="0" max="4294967295">
               <button class="icon-btn" id="diceBtn" title="随机种子">
                 <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg>
               </button>
             </div>
-            <label class="switch sm" style="margin-top:8px"><input type="checkbox" id="autoSeedToggle" checked><span class="slider"></span><span class="switch-label">生成后自动换编号 (防重复出图)</span></label>
           </div>
 
           </div>
@@ -542,6 +541,6 @@
 <script src="js/db.js?v=20261110g"></script>
 <script src="js/api.js?v=20261127b"></script>
 <script src="js/pngmeta.js?v=20261115c"></script>
-<script src="js/app.js?v=20261127d"></script>
+<script src="js/app.js?v=20261130a"></script>
 </body>
 </html>
