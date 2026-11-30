@@ -561,13 +561,6 @@ function bindSliders() {
   $("noiseSelect").value = params.noiseSchedule;
   $("noiseSelect").addEventListener("change", () => { params.noiseSchedule = $("noiseSelect").value; saveParams(); });
 
-  $("seedInput").value = params.seed ?? "";
-  $("seedInput").addEventListener("input", () => { params.seed = $("seedInput").value === "" ? "" : Math.max(0, Math.floor(+$("seedInput").value || 0)); saveParams(); });
-  $("diceBtn").addEventListener("click", () => {
-    params.seed = randomSeed();
-    $("seedInput").value = params.seed;
-    saveParams();
-  });
 }
 
 function bindCountSeg() {
@@ -1814,7 +1807,6 @@ function applyVibePreset(p) {
   const front = [vp.artists, vp.styleTags].filter((x) => x && x.trim()).join(", ");
   if (front) p.prompt = [front, p.prompt.trim()].filter(Boolean).join(", ");
   if (vp.negative && vp.negative.trim() && !p.negative.trim()) p.negative = vp.negative.trim();
-  if (vp.seed !== "" && vp.seed != null && !isNaN(+vp.seed)) p.seed = +vp.seed;
   if (vp.scale && !isNaN(+vp.scale)) p.scale = +vp.scale;
   if (vp.steps && !isNaN(+vp.steps)) p.steps = +vp.steps;
   if (vp.cfgRescale && !isNaN(+vp.cfgRescale)) p.cfgRescale = +vp.cfgRescale;
@@ -2084,7 +2076,6 @@ function reuseParams(meta) {
     $("heightInput").value = meta.h;
     updateDimShow();
   }
-  if (meta.seed != null && meta.seed !== "") { params.seed = meta.seed; $("seedInput").value = meta.seed; }
   if (meta.qualityOn != null) { params.qualityOn = meta.qualityOn; $("qualityToggle").checked = meta.qualityOn; }
   if (meta.ucpOn != null) { params.ucpOn = meta.ucpOn; $("ucpToggle").checked = meta.ucpOn; }
   if (meta.model) {
@@ -2172,7 +2163,7 @@ function downloadImage(rec) {
 
 function collectParams() {
   const model = effectiveModel();
-  const seed = params.seed === "" || params.seed == null ? randomSeed() : params.seed;
+  const seed = randomSeed(); /* Seed 功能已移除: 每次生成使用全新随机编号 */
   const action = currentAction();
   const p = {
     prompt: params.prompt,
