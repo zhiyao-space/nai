@@ -1246,6 +1246,14 @@ function vibeBadgeState(v) {
   return { text: "生成时编码 · 约 2 Anlas", cls: "" };
 }
 
+function prettyVibeSrc(raw) {
+  /* "abc.naiv4vibe" / "zip.zip / inner.naiv4vibe" -> "inner" 或 "zip/inner" 的描述性名称 */
+  let s = String(raw || "").trim();
+  s = s.replace(/\.naiv4vibe(bandle|bundle)?$/i, "").replace(/\.(zip|png|json)$/i, "");
+  s = s.replace(/\s*\/\s*/g, " / ");
+  return s.trim();
+}
+
 function renderVibeList() {
   const list = $("vibeList");
   list.innerHTML = "";
@@ -1288,11 +1296,23 @@ function renderVibeList() {
     head.appendChild(del);
     card.appendChild(head);
 
-    if (v.srcName) {
+    /* 出处名称: 去掉扩展名/路径, 显示成描述性名称, 点击可改名 */
+    if (!v.srcLabel && v.srcName) v.srcLabel = prettyVibeSrc(v.srcName);
+    {
       const src = document.createElement("div");
       src.className = "vibe-src-name";
-      src.textContent = "📁 " + v.srcName;
-      src.title = v.srcName;
+      const label = v.srcLabel || "点此标记出处";
+      src.textContent = "🏷 " + label;
+      src.title = "点击修改出处名称 (如: 精细笔触+油画厚涂感vibe)";
+      src.style.cursor = "pointer";
+      src.addEventListener("click", () => {
+        const name = prompt("出处名称 (如: 精细笔触+油画厚涂感vibe):", v.srcLabel || prettyVibeSrc(v.srcName || ""));
+        if (name === null) return;
+        v.srcLabel = name.trim();
+        if (!v.srcLabel) delete v.srcLabel;
+        saveVibes();
+        renderVibeList();
+      });
       card.appendChild(src);
     }
 
