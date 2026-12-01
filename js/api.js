@@ -494,12 +494,21 @@ function vibeCacheKey(b64, extracted, model) {
   return `${model}|${extracted}|${b64.length}|${h}`;
 }
 
+/* 三层缓存: 内存 ( 同步读 ) > localStorage ( 小容量 ) > IndexedDB ( 大容量, 主持久层 )
+   localStorage 超配额会静默丢, 所以编码一律双写 IndexedDB, 启动时自动从 IndexedDB 恢复回内存 */
+let vibeEncodeMem = null;
+
 function loadVibeEncodeCache() {
-  try { return JSON.parse(localStorage.getItem(LS_VIBE_ENCODE_CACHE) || "{}") || {}; } catch (e) { return {}; }
+  if (!vibeEncodeMem) {
+    try { vibeEncodeMem = JSON.parse(localStorage.getItem(LS_VIBE_ENCODE_CACHE) || "{}") || {}; } catch (e) { vibeEncodeMem = {}; }
+  }
+  return vibeEncodeMem;
 }
 
 function saveVibeEncodeCache(cache) {
-  try { localStorage.setItem(LS_VIBE_ENCODE_CACHE, JSON.stringify(cache)); } catch (e) { /* 超配额静默失败, 缓存仅内存生效 */ }
+  vibeEncodeMem = cache;
+  try { localStorage.setItem(LS_VIBE_ENCODE_CACHE, JSON.stringify(cache)); } catch (e) { /* 超配额静默, 交给 IndexedDB 兜底 */ }
+  if (typeof dbKvSet === "function") dbKvSet(LS_VIBE_ENCODE_CACHE, cache); /* 异步双写, 不阻塞 */
 }
 
 function getCachedVibeEncoded(b64, extracted, model) {
@@ -511,6 +520,21 @@ function putCachedVibeEncoded(b64, extracted, model, encoded) {
   cache[vibeCacheKey(b64, extracted, model)] = encoded;
   saveVibeEncodeCache(cache);
 }
+
+/* 启动恢复: IndexedDB 里可能有 localStorage 装不下而丢失的编码 */
+(async () => {
+  if (typeof dbKvGet !== "function") return;
+  const rec = await dbKvGet(LS_VIBE_ENCODE_CACHE);
+  if (rec && typeof rec === "object" && Object.keys(rec).length) {
+    const mem = loadVibeEncodeCache();
+    let added = 0;
+    for (const k of Object.keys(rec)) if (!(k in mem)) { mem[k] = rec[k]; added++; }
+    if (added) {
+      console.log(`[vibe] 从 IndexedDB 恢复 ${added} 条编码缓存`);
+      try { localStorage.setItem(LS_VIBE_ENCODE_CACHE, JSON.stringify(mem)); } catch (e) { /* 装不下没关系, 内存已有 */ }
+    }
+  }
+})();
 
 function arrayBufferToBase64(buf) {
   const bytes = new Uint8Array(buf);
