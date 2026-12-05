@@ -1098,6 +1098,10 @@ function addVibeFiles(files) {
     const reader = new FileReader();
     reader.onload = async () => {
       try {
+        /* 自动识取 PNG 内嵌信息: stealth vibe 编码 (免费复用) + 生成参数元数据 */
+        let encMeta = null;
+        try { encMeta = commentToMeta(await readPngMetadata(file)); } catch (e) {}
+        const enc0 = encMeta && encMeta.vibes && encMeta.vibes[0];
         const scaled = await downscaleToMax(String(reader.result), 1024);
         const png = await ensurePngDataUrl(scaled.dataUrl);
         vibes.push({
@@ -1105,9 +1109,18 @@ function addVibeFiles(files) {
           b64: png.split(",")[1] || "",
           dataUrl: png,
           infoExtracted: 1,
-          referenceStrength: 0.6
+          referenceStrength: 0.6,
+          encoded: (enc0 && enc0.encoded) ? enc0.encoded : "",
+          meta: encMeta || undefined,
+          srcName: file.name
         });
         saveVibes();
+        if (enc0 && enc0.encoded) {
+          putCachedVibeEncoded(vibes[vibes.length - 1].b64, enc0.infoExtracted ?? 1, effectiveModel(), enc0.encoded);
+          toast(`「${file.name}」内嵌 vibe 编码已自动识别，生成时免费复用`, "ok", 5000);
+        } else if (encMeta && encMeta.prompt) {
+          toast(`「${file.name}」已识别生成参数，可在卡片上点「按此参数生成」`, "ok", 5000);
+        }
       } catch (e) {
         toast("图片读取失败", "error");
       }
@@ -1295,6 +1308,32 @@ function renderVibeList() {
     }
     head.appendChild(del);
     card.appendChild(head);
+
+    /* 识别到的生成参数: 摘要展示 + 一键按此参数生成 */
+    if (v.meta && v.meta.prompt) {
+      const info = document.createElement("div");
+      info.className = "vibe-src-name";
+      const parts = [];
+      if (v.meta.scale != null) parts.push("Scale " + v.meta.scale);
+      if (v.meta.steps) parts.push(v.meta.steps + " 步");
+      if (v.meta.sampler) parts.push(v.meta.sampler);
+      if (v.meta.w && v.meta.h) parts.push(v.meta.w + "x" + v.meta.h);
+      const txt = document.createElement("span");
+      txt.textContent = "🧾 " + (parts.join(" · ") || "已识别参数");
+      txt.title = v.meta.prompt;
+      info.appendChild(txt);
+      const applyBtn = document.createElement("button");
+      applyBtn.type = "button";
+      applyBtn.textContent = "按此参数生成";
+      applyBtn.style.cssText = "background:none;border:none;color:#a78bfa;cursor:pointer;padding:0 0 0 6px;text-decoration:underline;font-size:11px;";
+      applyBtn.addEventListener("click", () => {
+        reuseParams(v.meta);
+        toast(`已套用「${v.srcLabel || prettyVibeSrc(v.srcName || "") || "氛围图"}」的生成参数`, "ok", 5000);
+        renderVibeList();
+      });
+      info.appendChild(applyBtn);
+      card.appendChild(info);
+    }
 
     /* 出处名称: 去掉扩展名/路径, 显示成描述性名称, 点击可改名 */
     if (!v.srcLabel && v.srcName) v.srcLabel = prettyVibeSrc(v.srcName);
