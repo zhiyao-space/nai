@@ -1221,6 +1221,8 @@ async function exportVibeEncoding(idx) {
   const payload = {
     prompt: "vibe encoding for NAIV4",
     information_extracted: Number(v.infoExtracted ?? 1),
+    /* 自定义扩展字段: 官方格式不含参考强度, 导出时一并保存, 官方工具会忽略 */
+    referenceStrength: Number(v.referenceStrength ?? 0.6),
     data: enc
   };
   const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
@@ -1238,6 +1240,8 @@ async function exportVibeBundle() {
     const payload = {
       prompt: "vibe encoding for NAIV4",
       information_extracted: Number(v.infoExtracted ?? 1),
+      /* 自定义扩展字段: 同单张导出 */
+      referenceStrength: Number(v.referenceStrength ?? 0.6),
       data: enc
     };
     files.push({ name: "vibe_" + String(idx + 1).padStart(2, "0") + ".naiv4vibe", data: JSON.stringify(payload) });
@@ -2474,7 +2478,7 @@ function bindVibePngImport() {
             const enc = obj && (obj.data || obj.encoded || obj.image);
             if (!enc) continue;
             if (vibes.length >= vibeLimit()) { toast(`氛围图最多 ${vibeLimit()} 张`, "warn"); break; }
-            vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(obj.information_extracted ?? obj.infoExtracted ?? 1), referenceStrength: Number(obj.strength ?? obj.referenceStrength ?? 0.6), srcName: file.name + " / " + en.name });
+            vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(obj.information_extracted ?? obj.infoExtracted ?? 1), referenceStrength: Number(obj.referenceStrength ?? obj.strength ?? 0.6), srcName: file.name + " / " + en.name });
             free = true; zipAdded++; added++;
           }
           if (!zipAdded) toast(file.name + ": ZIP 里没有找到 .naiv4vibe 编码文件", "warn");
@@ -2489,7 +2493,7 @@ function bindVibePngImport() {
             const enc = v && (v.data || v.encoded || v.image);
             if (!enc) continue;
             if (vibes.length >= vibeLimit()) { toast(`氛围图最多 ${vibeLimit()} 张`, "warn"); break; }
-            vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(v.information_extracted ?? v.infoExtracted ?? 1), referenceStrength: Number(v.strength ?? v.referenceStrength ?? 0.6), srcName: file.name });
+            vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(v.information_extracted ?? v.infoExtracted ?? 1), referenceStrength: Number(v.referenceStrength ?? v.strength ?? 0.6), srcName: file.name });
             free = true; added++;
           }
           continue;
@@ -2554,7 +2558,7 @@ function bindMetaImport() {
       const enc = obj && (obj.data || obj.encoded || obj.image);
       if (!enc) { toast("编码文件里没有 data 字段", "err"); return; }
       if (vibes.length >= VIBE_LIMIT) { toast(`氛围图最多 ${VIBE_LIMIT} 张`, "warn"); return; }
-      vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(obj.information_extracted ?? obj.infoExtracted ?? 1), referenceStrength: Number(obj.strength ?? obj.referenceStrength ?? 0.6) });
+      vibes.push({ id: crypto.randomUUID(), b64: "", dataUrl: "", encoded: String(enc), infoExtracted: Number(obj.information_extracted ?? obj.infoExtracted ?? 1), referenceStrength: Number(obj.referenceStrength ?? obj.strength ?? 0.6) });
       renderVibeList(); saveVibes();
       toast("已导入 .naiv4vibe 编码文件 (免费复用, 无需重新编码)", "ok");
       return;
