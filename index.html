@@ -517,6 +517,15 @@
         <select id="visionModelSelect"></select>
       </div>
       <button class="ghost-btn" id="fetchModelsBtn">重新拉取模型列表</button>
+      <div class="field" style="margin-top:12px">
+        <label>编码缓存管理</label>
+        <p class="hint-text hidden">编码缓存保存已付费生成的氛围编码, 删掉后下次用这张图要重新编码再扣一次 Anlas。「清理无用编码」保留当前氛围图列表还在用的编码, 其余删除; 「清空全部」删掉所有编码, 慎用。</p>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span id="vibeCacheStats" style="font-size:12px;opacity:.75"></span>
+          <button class="ghost-btn" id="pruneVibeCacheBtn" type="button">清理无用编码</button>
+          <button class="ghost-btn" id="clearVibeCacheBtn" type="button">清空全部</button>
+        </div>
+      </div>
     </div>
     <div class="modal-foot">
       <button class="ghost-btn" id="cancelSettingsBtn">取消</button>

@@ -2642,6 +2642,50 @@ function bindGptPanel() {
 
 /* ---------- settings modal ---------- */
 
+/* ---------- 编码缓存管理 ---------- */
+function vibeCacheStatsText() {
+  const cache = typeof loadVibeEncodeCache === "function" ? loadVibeEncodeCache() : {};
+  const keys = Object.keys(cache);
+  let bytes = 0;
+  for (const k of keys) bytes += k.length + String(cache[k] || "").length;
+  const kb = bytes > 1024 ? (bytes / 1024).toFixed(1) + "KB" : bytes + "B";
+  return keys.length ? `已缓存 ${keys.length} 条编码 · 约 ${kb}` : "编码缓存为空";
+}
+
+function currentVibeKeySuffixes() {
+  /* 当前氛围图列表对应的缓存键后缀 (不含模型段): 同一张图任何模型系列的编码都保留 */
+  const set = new Set();
+  for (const v of vibes) {
+    if (!v.b64) continue;
+    try { set.add(vibeCacheKey(v.b64, v.infoExtracted ?? 1, "")); } catch (e) {}
+  }
+  return set;
+}
+
+function pruneVibeEncodeCache() {
+  const keepSuffix = currentVibeKeySuffixes();
+  const cache = loadVibeEncodeCache();
+  let removed = 0;
+  for (const k of Object.keys(cache)) {
+    if (![...keepSuffix].some((s) => k.endsWith(s))) { delete cache[k]; removed++; }
+  }
+  saveVibeEncodeCache(cache);
+  updateVibeCacheStats();
+  toast(removed ? `已清理 ${removed} 条无用编码, 保留了当前氛围图还在用的 ${Object.keys(cache).length} 条` : "没有可清理的无用编码", "ok", 5000);
+}
+
+function clearAllVibeEncodeCache() {
+  if (!confirm("确定清空全部编码缓存? 清空后所有氛围图再次使用都要重新编码扣 Anlas。")) return;
+  saveVibeEncodeCache({});
+  updateVibeCacheStats();
+  toast("编码缓存已清空", "ok");
+}
+
+function updateVibeCacheStats() {
+  const el = $("vibeCacheStats");
+  if (el) el.textContent = vibeCacheStatsText();
+}
+
 function openSettings() {
   modelFilterText = "";
   modelImageOnly = false;
@@ -2655,6 +2699,7 @@ function openSettings() {
   $("translateModelSearch").value = "";
   fillTranslateModelSelect();
   fillApiModelSelect();
+  updateVibeCacheStats();
   $("settingsModal").classList.remove("hidden");
 }
 
@@ -2791,6 +2836,8 @@ function bindSettingsModal() {
     toast(settings.base ? "API 设置已保存" : "已保存，但中转站地址为空", settings.base ? "ok" : "warn");
     refreshRelayModels();
   });
+  $("pruneVibeCacheBtn").addEventListener("click", pruneVibeEncodeCache);
+  $("clearVibeCacheBtn").addEventListener("click", clearAllVibeEncodeCache);
   $("fetchModelsBtn").addEventListener("click", async () => {
     const btn = $("fetchModelsBtn");
     btn.disabled = true;
